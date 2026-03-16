@@ -25,30 +25,30 @@ InvalidatingSDMs is a package of functions written to explore how well SDMs vali
 You can install the development version of InvalidatingSDMs like so:
 
 ``` r
-# FILL THIS IN! HOW CAN PEOPLE INSTALL YOUR DEV PACKAGE?
+devtools::install_github("https://github.com/oharar/maxnet")
+devtools::install_github("https://github.com/oharar/InvalidatingSDMs")
 ```
 
-## Example
+Currently you also need to install maxnet from this GitHub fork rather than the 
+original or CRAN: this package uses some functionality (e.g. control of weights) 
+not in the CRAN version. The package needs at least version 0.1.5, the CRAN 
+version is 0.1.4.
 
-This is a basic example which shows you how to solve a common problem:
+## Functions 
 
-```{r example}
-library(InvalidatingSDMs)
-## basic example code
-```
+There are a bunch of functions (at the time of writing, probably too many):
 
-What is special about using `README.Rmd` instead of just `README.md`? You can include R chunks like so:
+Functions to read data from disdat
+    - `GetPOData()`: gets presence only data
+    - `GetPAData()`: gets presence absence data
+    - `GetData()`: gets both PO and PA data
+    - `ConverFactors()`: internal function to create factors and merge some classes.
 
-```{r cars}
-summary(cars)
-```
+Functions to fit a model to a species data set
+    - `FitGAM()`: Fit a GAM
+    - `FitGLM()`: Fit a GLM
+    - `FitMaxEnt()`: Fit a MaxEnt model
+    - `FitRF()`: Fit a random forest
 
-You'll still need to render `README.Rmd` regularly, to keep `README.md` up-to-date. `devtools::build_readme()` is handy for this.
-
-You can also embed plots, for example:
-
-```{r pressure, echo = FALSE}
-plot(pressure)
-```
-
-In that case, don't forget to commit and push the resulting figure files, so they display on GitHub and CRAN.
+    
+    

@@ -1,0 +1,35 @@
+#' Fit a GAM
+#'
+#' @param dat Data frame of data to be used
+#' @param EnvNames Vector of names of environmental variables
+#' @param RespName Name of response vector. Defaults to "occ"
+#' @param PA Logical, should the data bse assumeed to be PA? Defaults to FALSE
+#' @returns   A gam object: ?mgcv::gam for details.
+#' @details
+#'  This fits a default GAM, so probably needs more work.
+#'
+#' @examples
+#' \dontrun{POmod <- FitGAM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}
+#'
+
+FitGAM <- function(dat, EnvNames, RespName="occ", PA=FALSE) {
+  EnvNamesNotInData <- EnvNames[!sapply(EnvNames, function(EN, dtn) EN%in%dtn, dtn=names(dat))]
+  if(length(EnvNamesNotInData)>0) {
+    stop(paste0("Variables ", paste(EnvNamesNotInData, collapse=", "), " not in dat"))
+  }
+
+  dat$presfact <- dat[,RespName]!=0
+  IsFactor <- sapply(dat[,EnvNames], is.factor)
+  form <- formula(paste0("presfact ~ s(", paste0(EnvNames[!IsFactor], collapse =") + s("), ")"))
+  if(any(IsFactor))   form <- update(form, paste0(". ~ . + ", paste0(EnvNames[IsFactor], collapse =" + ")))
+
+  wt <- if(PA) {
+    wt <- 1
+  } else {
+    wt <- 1 + dat$occ*99
+  }
+
+  mod <- mgcv::gam(form, data=dat, family="binomial")
+
+  mod
+}

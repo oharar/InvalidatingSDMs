@@ -1,4 +1,3 @@
-
 #' Get PO & PA data from disdat, and scale covariates
 #'
 #' @param sp species name (must be valid in disdat)
