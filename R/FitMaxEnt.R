@@ -7,7 +7,7 @@
 #' @param classes What model should be fitted? Character vector, default "l",
 #'     but any elements from "lqpth" can be used.
 #' @returns   A maxnet object: see ?maxnet for details. Or NULL if the model fit fails.
-#'  @details
+#' @details
 #'  The function will try to fit the full model, but will delete terms (starting
 #'  with h) if it fails.
 #'

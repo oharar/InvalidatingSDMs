@@ -20,7 +20,8 @@ Imports:
     maxnet (>= 0.1.5),
     disdat,
     future.apply,
-    blockCV
+    blockCV,
+    Metrics
 Suggests:
-    sf
+    sf,
     mgcv

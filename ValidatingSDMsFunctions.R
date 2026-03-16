@@ -27,19 +27,6 @@ PlotMap <- function(sp) {
 
 
 
-# Calcualte goodness of fit statistics
-CalcFitStats <- function(pres, pred, thresh=NULL) {
-  require(Metrics)
-  if(is.null(thresh)) thresh <- mean(pred)
-  PredOne <- pred > thresh
-
-  #  ConfMat <- table(pres, PredOne)
-  Sens <- sum(PredOne*pres)/sum(PredOne + 1e-6)
-  Spec <- sum((1-PredOne)*(1-pres))/sum(1-PredOne + 1e-6)
-  TSS <- Sens + Spec - 1
-  AUC <- Metrics::auc(pres, pred)
-  c(Sensitivity = Sens, Specificity = Spec, TSS=TSS, AUC=AUC)
-}
 
 
 # Fit MaxEnt to one species
@@ -159,54 +146,7 @@ FitMaxEntToSp <- function(sp, classes, verbose=FALSE, link="logit",
   return(res)
 }
 
-# Get data and fit models.
-# sp: species
-# classes: classes of MaxEnt model. Defaults to "l"
-# verbose: Should progress be reported? Defaults to FALSE
-# sim: Should simulated data be used? Defaults to FALSE,
-# future.seed: Should this be future-proved for aprallelisation?
-# link: link function. Default: logit=link,
-#  ...: other arguments thrown around
-GetRes <- function(sp, classes="l", verbose=verbose, sim=FALSE,
-                   future.seed=TRUE, link="logit", onlySumm = FALSE, ...) {
-  if(sim) {
-    Data <- SimStatsFromData(sp, ...)
-  } else {
-    Data <- GetData(sp, ...)
-  }
-  FM <- FitModels(Data, classes=classes, verbose=verbose, ...)
-#  FM <- FitModels(Data, classes=classes, verbose=verbose, pred=TRUE, valid = TRUE)
 
-  if(onlySumm) {
-    res <- c(corModels = ifelse(is.null(FM$pred), NA, cor(FM$pred[,"PO"], FM$pred[,"PA"])),
-             AUC = ifelse(is.null(FM$valid), NA, FM$valid["AUC", "PO"]),
-             TSS = ifelse(is.null(FM$pred), NA, FM$valid["TSS", "PO"]),
-             beta = ifelse(is.null(FM$coefficients), NA, FM$coefficients["POPred"]))
-    return(res)
-  } else {
-    return(FM)
-  }
-}
-
-# Just fit & validate maxEnt
-JustMaxEnt <- function(region, remove=c("siteid", "spid", "x", "y", "occ", "group"),
-                       classes="l", verbose=FALSE, POthreshold = 20,
-                       link="logit", ...) {
-  require(disdat)
-  require(maxnet)
-  require(future.apply)
-  bgEnv <- disBg(region)
-  EnvNames <- names(bgEnv)[!(names(bgEnv)%in%remove)]
-  Spp <- table(disPo(region)$spid)
-  SpNames <- names(Spp)[Spp>=POthreshold]
-
-  #  sp <- SpNames[38]
-  #  Coefs <- future_sapply(SpNames, FitMaxEntToSp,
-  Coefs <- future_sapply(SpNames, GetRes,
-                         classes=classes, verbose=verbose,
-                         future.seed=TRUE, link=link, simplify=FALSE, ...)
-  Coefs
-}
 
 # Just fit & validate maxEnt
 JustSimMaxEnt <- function(region, remove=c("siteid", "spid", "x", "y", "occ", "group"),
@@ -221,7 +161,7 @@ JustSimMaxEnt <- function(region, remove=c("siteid", "spid", "x", "y", "occ", "g
 
   #  sp <- SpNames[38]
   #  Coefs <- future_sapply(SpNames, FitMaxEntToSp,
-  Coefs <- future_sapply(SpNames, GetRes, sim=TRUE,
+  Coefs <- future_sapply(SpNames, FitModelsToSpecies, sim=TRUE,
                          classes=classes, verbose=verbose,
                          future.seed=TRUE, link=link, simplify=FALSE, ...)
   Coefs
@@ -269,25 +209,6 @@ PlotCoefs <- function(nm, lst, AddPoints=FALSE, AddCIs=TRUE) {
 
 
 
-# Simulate PA or PO data from log weights
-# lnWt: log weight (for PO) or probability (for PA)
-# PA: should the data be PA or PA? If PA, we assume lnWt is a logit probability
-# sigma: standard deviation of overdispersion. Default to NULL, i.e. no overdispersion
-
-SimDataFromWeights <- function(lnWt, PA=FALSE, N=5, sigma=NULL) {
-  if(!is.null(sigma)) {
-    if(sigma>0) lnWt <- rnorm(length(lnWt), lnWt, sigma)
-  }
-  if(PA) {
-    pr <- 1/(1+exp(-lnWt))
-    res <- rbinom(length(lnWt), 1, pr)
-  } else {
-    Wt <- pmin(1e5,exp(lnWt - mean(lnWt))) # adjust for infinite weights
-    SimPO <- sample.int(n=length(Wt), size=N, prob=Wt/sum(Wt), replace=FALSE)
-    res  <- as.numeric((1:length(Wt))%in%SimPO)
-  }
-  res
-}
 
 
 
@@ -348,69 +269,6 @@ SimFromData <- function(species, sigma=NULL, newdata=NULL, PA=TRUE,
   res
 }
 
-# Simulate data from a model
-SimDataFromModel <- function(mod, newdata, N, sigma=NULL) {
-  if(!is.null(sigma)) {
-    if(length(sigma)==1) sigma <- rep(sigma,2)
-  }
-
-  if("PA"%in%names(newdata)) {
-    eta <- predict(mod, newdata = newdata$PA, type = "link")
-    res <- list(PA = newdata$PA)
-  } else {
-    res <- list(PA = newdata)
-    eta <- predict(mod, newdata = newdata, type = "link")
-  }
-  res$PA$PresAbsNum <- SimDataFromWeights(lnWt=eta, PA=TRUE, sigma=sigma[2])
-
-  if("PO"%in%names(newdata)) {
-    etaO <- predict(mod, newdata = newdata$PO, type = "link")
-    res$PO <- newdata$PO
-  } else {
-    res$PA <- newdata
-    etaO <- predict(mod, newdata = newdata, type = "link")
-  }
-  res$PO$occ <- SimDataFromWeights(lnWt=etaO, PA=FALSE, N=N, sigma=sigma[1])
-
-  res
-}
-
-
-# Function to simulate new data (PA and PO) from model fitted to real data.
-# sigma: if not null, add overdispersion (i.e. extra error). Can be length 1 or 2.
-#   If length 2, first element is PO, second is PA
-SimStatsFromData <- function(species, sigma=NULL, newdata=NULL, PA=TRUE, ...) {
-  region <- toupper(gsub("[0-9]*", "", species))
-
-  require(maxnet)
-  if(!is.null(sigma)) {
-    if(length(sigma)==1) sigma <- rep(sigma,2)
-  }
-  # Get PA data to fit a model to
-  Data <- GetData(sp=species, scale=FALSE)
-  N <- sum(Data$PO$occ)
-  if(is.null(newdata)) newdata <- Data
-
-  # fit model with linear features to data. If PO, uses (almost) infinite weights.
-  YY <- ifelse(PA, "PresAbs ~", "occ ~")
-  f <- formula(paste(YY, paste(Data$EnvNames, collapse = " + ")))
-
-  if(!PA) {
-    Wt <- 1+ (Data$PO$occ * 99)
-    truemod <- glm(f, data=Data$PO, family=binomial("logit"), weights=Wt)
-  } else {
-    Wt <- rep(1, nrow(Data$PA))
-    truemod <- glm(f, data=Data$PA, family=binomial("logit"), weights=Wt)
-  }
-
-  # Simulate data
-  # if no new data, simulate on original PA and PO data
-  res <- SimDataFromModel(mod=truemod, newdata=newdata, N=N, sigma=sigma)
-  res$EnvNames <- Data$EnvNames
-  res$species <- species
-
-  res
-}
 
 
 
@@ -438,40 +296,6 @@ SimCorrReg <- function(species, nsim=5, stats="corr",
 
   Corr
 }
-
-
-
-
-# Function to simulate data with calculated weights and probabilities,
-#   and calculate the correlations in the fitted models
-
-# SimCorr <- function(lnWt, N, BG, PA, ENames, stats=c("corr", "reg"), sigma=NULL) {
-#   if(!any(stats%in%c("corr", "reg"))) stop("stats must be one or both of corr and reg")
-#   if(!is.null(sigma)) lnWt <- rnorm(length(lnWt), lnWt, sigma)
-#   Wt <- exp(lnWt - mean(lnWt))
-#   SimPO <- sample.int(n=length(Wt), size=N, prob=Wt/sum(Wt))
-#   SimOcc  <- as.numeric((1:length(Wt))%in%SimPO)
-#   # Fit MaxEnt to PO
-#   mod <- maxnet(p=SimOcc, data=BG,
-#                        f=maxnet.formula(p=SimOcc, data=BG,
-#                                         classes="l"))
-#   PA$MxPred <-  predict(mod, PA, type="link")
-#
-#   # Fit model to simulated PA data
-#   PA$SimPA <- rbinom(nrow(PA), 1, PA$PredProb.true)==1
-#   res <- NULL
-#   if("corr"%in%stats) {
-#     f2 <- formula(paste("SimPA", "~", paste(ENames, collapse = " + ")))
-#     GLM.mod <- glm(f2, data=PA, family="binomial")
-#     GLMpred <- predict(GLM.mod)
-#     res$corr <- cor(GLMpred, MXPred)
-#   }
-#   if("reg"%in%stats) {
-#     GLM.reg <- glm(SimPA ~ MxPred, data=PA, family="binomial")
-#     res$reg <- coef(GLM.reg)
-#   }
-#   res
-# }
 
 
 
@@ -630,97 +454,6 @@ MakeCV <- function(x = POdat, k = k) {#column = "occ",
 }
 
 
-FitModels <- function(Data, classes, model= "maxent", verbose=FALSE, link="logit",
-                      valid=FALSE, pred=FALSE, prob = FALSE,
-                      savemodels = FALSE, ...) {
-  if(!model%in%c("maxent", "glm")) stop("Model should be maxent or glm")
-  if(!"PO"%in%names(Data)) stop("Data should have PO")
-  if(!"PA"%in%names(Data)) stop("Data should have PA")
-  if(!"EnvNames"%in%names(Data)) stop("Data should have EnvNames")
-  model <- tolower(model) # otherwise I'll be worrying about glm or GLM.
-
-  if(verbose) message("Starting ", Data$species, " now")
-
-  #  Fit model
-  if(model == "maxent") {
-    POmod <- FitMaxEnt(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ",
-                     PA=FALSE, classes=classes)
-    alpha = POmod$alpha
-  }
-  if(model == "glm") {
-    POmod <- FitGLM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ",
-                     PA=FALSE, classes=classes)
-    alpha = coef(POmod)["(Intercept)"]
-  }
-
-  if(verbose) message("PO model for ", Data$species, " done")
-
-  # Validate on PA data
-  if(is.null(POmod)) {
-    PAmod <- NULL
-    res <- NULL
-  } else {
-    Data$PA$POPred <-  predict(POmod, Data$PA, type="link")
-    Data$PA$POPred <-  Data$PA$POPred - mean(Data$PA$POPred)
-    validmod <- glm(PresAbs~POPred, data=Data$PA, family=binomial(link))
-
-    # Fit MaxEnt model to PA data as PA
-    PAmod <- FitMaxEnt(dat=Data$PA, EnvNames=Data$EnvNames, RespName="PresAbsNum",
-                       PA=TRUE, classes=classes)
-    res <- list(coefficients = coef(validmod),
-                alpha = alpha,
-                confint = confint(validmod))
-
-  }
-
-  if(verbose) message("Validation for ", Data$species, " done")
-  # Combine predictions
-  if(pred | valid) {
-    if(!is.null(PAmod)) {
-      Predicted <- data.frame(PO = Data$PA$POPred,
-                              valid = predict(validmod, newdata=Data$PA, type = "link"),
-                              PA = predict(PAmod, newdata=Data$PA[,Data$EnvNames], type = "link")
-
-      )
-      Predicted <- apply(Predicted, 2, scale, scale=FALSE) # Mean centre
-      if(valid) {
-        Valid <- apply(Predicted, 2, function(pred, pres)  {
-          CalcFitStats(pres=pres, pred=pred, thresh=NULL)
-        }, pres=Data$PA$PresAbsNum)
-      }
-
-    } else {
-      Predicted <- NULL
-      Valid <- NA
-    }
-
-    # Return probabilities
-    if(prob) {
-      if(!is.null(PAmod)) {
-        Predicted.prob <- data.frame(PO = predict(POmod, Data$PA, type="logistic"),
-                                     valid = predict(validmod, newdata=Data$PA, type = "response"),
-                                     PA = predict(PAmod, newdata=Data$PA[,Data$EnvNames], type = "logistic")
-        )
-      } else {
-        Predicted.prob <- NULL
-      }
-
-    }
-  }
-  # Calculate validation Statistics
-
-  if(pred) {
-    res$pred <- Predicted
-    if(prob) res$pred.prob <- Predicted.prob
-  }
-  if(valid) res$valid <- Valid
-  if(savemodels) {
-    res$POmodel <- POmod
-    res$valid <- validmod
-    res$PAmodel <- PAmod
-  }
-  res
-}
 
 
 

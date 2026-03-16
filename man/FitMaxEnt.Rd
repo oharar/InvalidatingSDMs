@@ -20,12 +20,13 @@ but any elements from "lqpth" can be used.}
 }
 \value{
 A maxnet object: see ?maxnet for details. Or NULL if the model fit fails.
- @details
- The function will try to fit the full model, but will delete terms (starting
- with h) if it fails.
 }
 \description{
 Fit a MaxEnt model
+}
+\details{
+The function will try to fit the full model, but will delete terms (starting
+ with h) if it fails.
 }
 \examples{
 \dontrun{FitMaxEnt(trydata, RespName = "occ", EnvNames =names(trydata)[!names(trydata)=="occ"],

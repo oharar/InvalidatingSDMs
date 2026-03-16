@@ -50,5 +50,12 @@ Functions to fit a model to a species data set
     - `FitMaxEnt()`: Fit a MaxEnt model
     - `FitRF()`: Fit a random forest
 
+    - `FitAModel()`: Fit one of the models above (if implemented) to the PA and 
+    PO data, and also use the predictions from the PO model as a predictor on 
+    the PA data in a GLM.
+    
+Some Other Functions
+    - `CalcFitStats()`: Calculate goodness of fit statistics from probabilities and PA data
+
     
     

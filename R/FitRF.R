@@ -2,6 +2,7 @@
 #'
 #' @description
 #' `FitRF()` fits a random forest model
+#'
 #' `predict.RFpred()` predicts new data on the logit scale
 #'
 #' @param dat Data frame of data to be used

@@ -2,9 +2,12 @@
 % Please edit documentation in R/FitRF.R
 \name{FitRF}
 \alias{FitRF}
+\alias{predict.RFpred}
 \title{Fit a random forest model}
 \usage{
 FitRF(dat, EnvNames, RespName = "occ", PA = FALSE)
+
+\method{predict}{RFpred}(object, newdata, ...)
 }
 \arguments{
 \item{dat}{Data frame of data to be used}
@@ -25,6 +28,7 @@ An object of class randomforest and RFpred. The latter is needed
 }
 \description{
 `FitRF()` fits a random forest model
+
 `predict.RFpred()` predicts new data on the logit scale
 }
 \details{
