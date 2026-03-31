@@ -5,7 +5,7 @@
 \alias{predict.RFpred}
 \title{Fit a random forest model}
 \usage{
-FitRF(dat, EnvNames, RespName = "occ", PA = FALSE)
+FitRF(dat, EnvNames, RespName = "occ", PA = FALSE, ...)
 
 \method{predict}{RFpred}(object, newdata, ...)
 }
@@ -17,6 +17,8 @@ FitRF(dat, EnvNames, RespName = "occ", PA = FALSE)
 \item{RespName}{Name of response vector. Defaults to "occ"}
 
 \item{PA}{Logical, should the data bse assumeed to be PA? Defaults to FALSE}
+
+\item{...}{Other arguments passed to predict.randomForest() or FitRF()}
 
 \item{object}{RFpred object}
 
@@ -34,8 +36,10 @@ An object of class randomforest and RFpred. The latter is needed
 \details{
 This fits a default random forest. The predict function is needed for internal
  compatability.
+
+The ... in FitRF() is currently only there to allow FitModel() to call is and
+pass unused arguments through.
 }
 \examples{
 \dontrun{FitRF(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}
-
 }

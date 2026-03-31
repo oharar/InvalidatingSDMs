@@ -9,6 +9,7 @@
 #'    EnvNames (vector of environmental names), species (name of species)
 #' @examples
 #' \dontrun{GetData("can02")}
+#' @export
 #'
 
 GetData <- function(sp, removenames=c("siteid", "spid", "x", "y", "occ", "group"),
@@ -24,7 +25,7 @@ GetData <- function(sp, removenames=c("siteid", "spid", "x", "y", "occ", "group"
   PAdata$PresAbsNum <- as.numeric(as.character(PAdata$PresAbs)) # convert PA to numeric from logical
 
   # better to pass these into GetPAdata()?
-  if(!is.null(attr(POdata, "envmeans"))) {
+  if(scale) {
     PAdata[,names(attr(POdata, "envmeans"))] <- sweep(PAdata[,names(attr(POdata, "envmeans"))],
                                                       2, attr(POdata, "envmeans"), "-")
     PAdata[,names(attr(POdata, "envsds"))] <- sweep(PAdata[,names(attr(POdata, "envsds"))],

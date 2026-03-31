@@ -32,5 +32,4 @@ Get PO & PA data from disdat, and scale covariates
 }
 \examples{
 \dontrun{GetData("can02")}
-
 }

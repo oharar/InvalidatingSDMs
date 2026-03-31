@@ -3,16 +3,19 @@
 #' @param dat Data frame of data to be used
 #' @param EnvNames Vector of names of environmental variables
 #' @param RespName Name of response vector. Defaults to "occ"
-#' @param PA Logical, should the data bse assumeed to be PA? Defaults to FALSE
+#' @param PA Logical, should the data be assumed to be PA? Defaults to FALSE
+#' @param ... Not used, but allows FitModel() to work safely
 #' @returns   A gam object: ?mgcv::gam for details.
 #' @details
 #'  This fits a default GAM, so probably needs more work.
 #'
 #' @examples
 #' \dontrun{POmod <- FitGAM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}
+#' @export
+#' @importFrom stats formula update
 #'
 
-FitGAM <- function(dat, EnvNames, RespName="occ", PA=FALSE) {
+FitGAM <- function(dat, EnvNames, RespName="occ", PA=FALSE, ...) {
   EnvNamesNotInData <- EnvNames[!sapply(EnvNames, function(EN, dtn) EN%in%dtn, dtn=names(dat))]
   if(length(EnvNamesNotInData)>0) {
     stop(paste0("Variables ", paste(EnvNamesNotInData, collapse=", "), " not in dat"))

@@ -4,7 +4,7 @@
 \alias{FitGAM}
 \title{Fit a GAM}
 \usage{
-FitGAM(dat, EnvNames, RespName = "occ", PA = FALSE)
+FitGAM(dat, EnvNames, RespName = "occ", PA = FALSE, ...)
 }
 \arguments{
 \item{dat}{Data frame of data to be used}
@@ -13,7 +13,9 @@ FitGAM(dat, EnvNames, RespName = "occ", PA = FALSE)
 
 \item{RespName}{Name of response vector. Defaults to "occ"}
 
-\item{PA}{Logical, should the data bse assumeed to be PA? Defaults to FALSE}
+\item{PA}{Logical, should the data be assumed to be PA? Defaults to FALSE}
+
+\item{...}{Not used, but allows FitModel() to work safely}
 }
 \value{
 A gam object: ?mgcv::gam for details.
@@ -26,5 +28,4 @@ This fits a default GAM, so probably needs more work.
 }
 \examples{
 \dontrun{POmod <- FitGAM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}
-
 }

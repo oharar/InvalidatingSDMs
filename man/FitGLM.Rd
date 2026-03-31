@@ -4,7 +4,15 @@
 \alias{FitGLM}
 \title{Fit a GLM}
 \usage{
-FitGLM(dat, EnvNames, RespName = "occ", PA = FALSE, classes = "lqi")
+FitGLM(
+  dat,
+  EnvNames,
+  RespName = "occ",
+  PA = FALSE,
+  classes = "lqi",
+  link = "logit",
+  ...
+)
 }
 \arguments{
 \item{dat}{Data frame of data to be used}
@@ -13,21 +21,28 @@ FitGLM(dat, EnvNames, RespName = "occ", PA = FALSE, classes = "lqi")
 
 \item{RespName}{Name of response vector. Defaults to "occ"}
 
-\item{PA}{Logicla, should the data bse assumeed to be PA? Defaults to FALSE}
+\item{PA}{Logical, should the data bse assumed to be PA? Defaults to FALSE}
 
 \item{classes}{What model should be fitted? Character vector, default "lqi"}
+
+\item{link}{Link function: default "logit"}
+
+\item{...}{Not used, but allows FitModel() to work safely}
 }
 \value{
 A glm object
- @details
- The model wil fit up to a second-order Taylor series, i.e. linear ("l"),
- quadratic ("q") and first order interactions ("i"). These are specified in
- the classes argument, for compatability with MaxNet.
 }
 \description{
 Fit a GLM
 }
-\examples{
-\dontrun{POmod <- FitGLM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE, classes="l")}
+\details{
+The model will fit up to a second-order Taylor series, i.e. linear ("l"),
+ quadratic ("q") and first order interactions ("i"). These are specified in
+ the classes argument, for compatability with MaxNet.
 
+ If there is only one covariate, there are no interactions.
+}
+\examples{
+\dontrun{FitGLM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ",
+     classes="l")}
 }

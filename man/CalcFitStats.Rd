@@ -21,5 +21,4 @@ Calculate goodness of fit statistics
 }
 \examples{
 CalcFitStats(pres=seq(0,1, length=30), pred=rep(c(0,1),each=15), thresh=0.1)
-
 }

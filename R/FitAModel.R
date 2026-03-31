@@ -1,7 +1,7 @@
 #' Fit a model (MaxEnt, GLM etc) to a species data set in disdat, and produce validation statistics and predictions.
 #'
 #' @param Data Data in format from GetData()
-#' @param model Which model to fit. Currently either "maxent" or "glm". Default: glm
+#' @param modelfn Function (FitGLM, FitMaxEnt, FitRF, FitGAM). Default FitGLM
 #' @param classes Classes for modelfit, e.g. "lqpth" for MaxEnt, "lqi" for GLM
 #' @param verbose logical, message update how far it's got? Defaults to FALSE
 #' @param link link function for validation model. Default: logit.
@@ -26,30 +26,28 @@
 #' optimal model?
 #' @examples
 #' \dontrun{GetPOdata("can02")}
+#' @export
+#' @importFrom stats coef predict glm binomial confint
 #'
 
-FitAModel <- function(Data, model= "glm", classes="l", verbose=FALSE, link="logit",
+FitAModel <- function(Data, modelfn = FitGLM, classes="l", verbose=FALSE, link="logit",
                       valid=FALSE, pred=FALSE, prob = FALSE,
                       savemodels = FALSE, ...) {
-  if(!model%in%c("maxent", "glm")) stop("Model should be maxent or glm")
   if(!"PO"%in%names(Data)) stop("Data should have PO")
   if(!"PA"%in%names(Data)) stop("Data should have PA")
   if(!"EnvNames"%in%names(Data)) stop("Data should have EnvNames")
-  model <- tolower(model) # otherwise I'll be worrying about glm or GLM.
 
   if(verbose) message("Starting ", Data$species, " now")
 
   #  Fit model
-  if(model == "maxent") {
-    POmod <- FitMaxEnt(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ",
-                       PA=FALSE, classes=classes)
-    alpha = POmod$alpha
-  }
-  if(model == "glm") {
-    POmod <- FitGLM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ",
-                    PA=FALSE, classes=classes)
-    alpha = coef(POmod)["(Intercept)"]
-  }
+  POmod <- modelfn(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ",
+                   PA=FALSE, classes=classes)
+
+  alpha = switch(class(POmod)[1],
+                 glm = coef(POmod)["(Intercept)"],
+                 maxnet = POmod$alpha,
+                 gam = coef(POmod)["(Intercept)"],
+                 RFpred = mean(POmod$predicted))
 
   if(verbose) message("PO model for ", Data$species, " done")
 
@@ -63,17 +61,16 @@ FitAModel <- function(Data, model= "glm", classes="l", verbose=FALSE, link="logi
     validmod <- glm(PresAbs~POPred, data=Data$PA, family=binomial(link))
 
     # Fit  model to PA data as PA
-    if(model == "maxent") {
-      PAmod <- FitMaxEnt(dat=Data$PA, EnvNames=Data$EnvNames, RespName="PresAbsNum",
-                         PA=TRUE, classes=classes)
-    }
-    if(model == "glm") {
-      PAmod <- FitGLM(dat=Data$PA, EnvNames=Data$EnvNames, RespName="PresAbsNum",
-                      PA=TRUE, classes=classes)
-    }
+    PAmod <- modelfn(dat=Data$PA, EnvNames=Data$EnvNames, RespName="PresAbsNum",
+                     PA=TRUE, classes=classes)
+
+    confintNA <- matrix(NA, nrow=2, ncol=2, dimnames = list(c("(Intercept)", "POPred"),
+                                                            c("2.5 %", "97.5 %")))
+
     res <- list(alpha = alpha,
                 coefficients = coef(validmod),
-                confint = confint(validmod))
+                #                confint = confint(validmod))
+                confint = tryCatch(confint(validmod), error = function(msg){ return(confintNA) }))
 
   }
 

@@ -5,7 +5,7 @@
 \alias{SimDataFromWeights}
 \title{Simulate new data (PA and PO) from a model}
 \usage{
-SimDataFromModel(mod, newdata, N, sigma = NULL)
+SimDataFromModel(mod, newdata, N, sigma = NULL, nsim = 1)
 
 SimDataFromWeights(lnWt, PA = FALSE, N = 5, sigma = NULL)
 }
@@ -18,29 +18,33 @@ SimDataFromWeights(lnWt, PA = FALSE, N = 5, sigma = NULL)
 
 \item{sigma}{Overdispersion. Either NULL (default), or positive number of length 1 or 2}
 
-\item{lnWt:}{log of weights}
+\item{nsim}{Number of simulations. Default: 1}
 
-\item{PA:}{Should PA or PO data be simulated? Default: FALSE, i.e. PO}
+\item{lnWt}{log of weights}
 
-\item{...}{Additional arguments. None used.}
+\item{PA}{Should PA or PO data be simulated? Default: FALSE, i.e. PO}
 }
 \value{
-data in same format as from GetData().
+data in same format as from GetData(). If nsim>1, has additional
+elements SimPO and SimPA
 }
 \description{
-SimDataFromModel() simulates data from a model
-
-SimDataFromWeights() is an internal function that simulates data from
-(log-)weights (calculated from the model, of course)
+These functions simulate data from a model: SimDataFromWeights() can
+probably be ignored
 }
 \details{
-If sigma is NULL htere is no overdispersion in the simulated data.
+If sigma is NULL there is no overdispersion in the simulated data.
 If it is of length 1, this value is used for both PA and PO data.
 If it is length 2, the first is used for PO, second for PA.
 
 Hopefully you won't need to use SimDataFromWeights()
 }
+\section{Functions}{
+\itemize{
+\item \code{SimDataFromWeights()}: simulates data from
+(log-)weights (calculated from the model, of course)
+
+}}
 \examples{
 \dontrun{SimulateDataForSpecies("can02")}
-
 }

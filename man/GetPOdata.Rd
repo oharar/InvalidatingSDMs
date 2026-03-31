@@ -31,5 +31,4 @@ Get presence only data from disdat package
 }
 \examples{
 \dontrun{GetPOdata("can02")}
-
 }

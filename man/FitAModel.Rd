@@ -6,7 +6,7 @@
 \usage{
 FitAModel(
   Data,
-  model = "glm",
+  modelfn = FitGLM,
   classes = "l",
   verbose = FALSE,
   link = "logit",
@@ -20,7 +20,7 @@ FitAModel(
 \arguments{
 \item{Data}{Data in format from GetData()}
 
-\item{model}{Which model to fit. Currently either "maxent" or "glm". Default: glm}
+\item{modelfn}{Function (FitGLM, FitMaxEnt, FitRF, FitGAM). Default FitGLM}
 
 \item{classes}{Classes for modelfit, e.g. "lqpth" for MaxEnt, "lqi" for GLM}
 
@@ -60,5 +60,4 @@ optimal model?
 }
 \examples{
 \dontrun{GetPOdata("can02")}
-
 }

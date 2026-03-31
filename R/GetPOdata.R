@@ -9,6 +9,8 @@
 #  and columns of the environmental covariates, converted to factors when appropriate.
 #' @examples
 #' \dontrun{GetPOdata("can02")}
+#' @export
+#' @importFrom stats sd
 #'
 
 GetPOdata <- function(sp, removenames = c("siteid", "spid", "x", "y", "occ", "group", "geometry"),
@@ -16,7 +18,7 @@ GetPOdata <- function(sp, removenames = c("siteid", "spid", "x", "y", "occ", "gr
   region <- toupper(gsub("[0-9]*", "", sp))
 
   if(otherSpBG) {
-    bgEnv <- disPo(region)[disPo(region)$spid!=sp,]
+    bgEnv <- disdat::disPo(region)[disdat::disPo(region)$spid!=sp,]
     bgEnv$SiteLoc <- paste0(bgEnv$x, bgEnv$y)
     Use <- sapply(unique(bgEnv$SiteLoc),
                   function(site, dat) which(dat$SiteLoc==site)[1], dat=bgEnv)
@@ -24,16 +26,16 @@ GetPOdata <- function(sp, removenames = c("siteid", "spid", "x", "y", "occ", "gr
     bgEnv$occ <- 0 # otherwise everything is a presence...
     bgEnv$SiteLoc <- NULL # remove to make consistent
   } else {
-    bgEnv <- disBg(region)
+    bgEnv <- disdat::disBg(region)
   }
   EnvNames <- names(bgEnv)[!(names(bgEnv)%in%removenames)]
-  Pres <- disPo(region)[disPo(region)$spid==sp,c("occ", "x", "y", EnvNames)]
+  Pres <- disdat::disPo(region)[disdat::disPo(region)$spid==sp,c("occ", "x", "y", EnvNames)]
 
   dat <- rbind(Pres, bgEnv[,c("occ", "x", "y", EnvNames)])
   dat <- ConvertFactors(dat, region)
 
   if(sf) {
-    dat <- sf::st_as_sf(dat, coords = c("x", "y"), crs = disCRS(region)) # subset the species
+    dat <- sf::st_as_sf(dat, coords = c("x", "y"), crs = disdat::disCRS(region)) # subset the species
   }
   if(scale) {
     EnvNamesNoFactor <- names(dat)[!names(dat)%in%removenames & !sapply(dat, is.factor)]

@@ -3,6 +3,7 @@
 #' @param sigma Overdispersion. Either NULL (default), or positive number of length 1 or 2
 #' @param newdata Data to simulate on. Defualts to NULL, in which case it simulates on current data
 #' @param PA should the simulation model be fitted to the PA data? Default TRUE, if not fit to PO data
+#' @param nsim Number of simulations. Default: 1
 #' @param ... Additional arguments. None used.
 #' @returns data in same format as from GetData().
 #' @details
@@ -11,37 +12,33 @@
 #' If it is length 2, the first is used for PO, second for PA.
 #' @examples
 #' \dontrun{SimulateDataForSpecies("can02")}
+#' @export
+#' @importFrom stats formula glm binomial
 #'
 
-SimulateDataForSpecies <- function(species, sigma=NULL, newdata=NULL, PA=TRUE, ...) {
-  region <- toupper(gsub("[0-9]*", "", species))
+SimulateDataForSpecies <- function(species, sigma=NULL, newdata=NULL, PA=TRUE,
+                                   nsim=1, ...) {
 
-  require(maxnet)
-  if(!is.null(sigma)) {
-    if(any(sigma<0)) stop("Sigma must be NULL or non-negative")
-    if(length(sigma)==1) sigma <- rep(sigma,2)
-  }
   # Get PA data to fit a model to
-  Data <- GetData(sp=species, scale=FALSE)
-  N <- sum(Data$PO$occ)
-  if(is.null(newdata)) newdata <- Data
+  data <- GetData(sp=species, scale=TRUE)
+  N <- sum(data$PO$occ)
+  if(is.null(newdata)) newdata <- data
 
   # fit model with linear features to data. If PO, uses (almost) infinite weights.
   YY <- ifelse(PA, "PresAbs ~", "occ ~")
-  f <- formula(paste(YY, paste(Data$EnvNames, collapse = " + ")))
+  f <- formula(paste(YY, paste(data$EnvNames, collapse = " + ")))
 
   if(!PA) {
-    Wt <- 1+ (Data$PO$occ * 99)
-    truemod <- glm(f, data=Data$PO, family=binomial("logit"), weights=Wt)
+    Wt <- 1+ (data$PO$occ * 99)
+    truemod <- glm(f, data=data$PO, family=binomial("logit"), weights=Wt)
   } else {
-    Wt <- rep(1, nrow(Data$PA))
-    truemod <- glm(f, data=Data$PA, family=binomial("logit"), weights=Wt)
+    truemod <- glm(f, data=data$PA, family=binomial("logit"))
   }
 
   # Simulate data
   # if no new data, simulate on original PA and PO data
-  res <- SimDataFromModel(mod=truemod, newdata=newdata, N=N, sigma=sigma)
-  res$EnvNames <- Data$EnvNames
+  res <- SimDataFromModel(mod=truemod, newdata=newdata, N=N, sigma=sigma, nsim=nsim)
+  res$EnvNames <- data$EnvNames
   res$species <- species
 
   res

@@ -28,5 +28,4 @@ Get presence absences data from disdat package
 }
 \examples{
 \dontrun{GetPAdata("can02")}
-
 }

@@ -4,7 +4,14 @@
 \alias{SimulateDataForSpecies}
 \title{Simulate new data (PA and PO) from model fitted to real data.}
 \usage{
-SimulateDataForSpecies(species, sigma = NULL, newdata = NULL, PA = TRUE, ...)
+SimulateDataForSpecies(
+  species,
+  sigma = NULL,
+  newdata = NULL,
+  PA = TRUE,
+  nsim = 1,
+  ...
+)
 }
 \arguments{
 \item{species}{Name of species (e.g. "swi32")}
@@ -14,6 +21,8 @@ SimulateDataForSpecies(species, sigma = NULL, newdata = NULL, PA = TRUE, ...)
 \item{newdata}{Data to simulate on. Defualts to NULL, in which case it simulates on current data}
 
 \item{PA}{should the simulation model be fitted to the PA data? Default TRUE, if not fit to PO data}
+
+\item{nsim}{Number of simulations. Default: 1}
 
 \item{...}{Additional arguments. None used.}
 }
@@ -30,5 +39,4 @@ If it is length 2, the first is used for PO, second for PA.
 }
 \examples{
 \dontrun{SimulateDataForSpecies("can02")}
-
 }

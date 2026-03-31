@@ -1,6 +1,6 @@
 #' Get data and fit models for one species.
 #' @param sp species
-#' @param model Which model to fit. Currently either "maxent" or "glm". Default: glm
+#' @param modelfn Function (FitGLM, FitMaxEnt, FitRF, FitGAM). Default FitGLM
 #' @param classes Classes for modelfit, e.g. "lqpth" for MaxEnt, "lqi" for GLM
 #' @param verbose logical, message update how far it's got? Defaults to FALSE
 #' @param sim Should the data be simulated? Defaults to FALSE
@@ -13,16 +13,18 @@
 #' If sim=TRUE, it simulates data with SimStatsFromData()
 #' @examples
 #' \dontrun{FitModelsToSpecies("can02")}
+#' @export
+#' @importFrom stats cor
 #'
 
-FitModelsToSpecies <- function(sp, model="glm", classes="l", verbose=FALSE, sim=FALSE,
+FitModelsToSpecies <- function(sp, modelfn=FitGLM, classes="l", verbose=FALSE, sim=FALSE,
                    future.seed=TRUE, link="logit", onlySumm = FALSE, ...) {
   if(sim) {
-    Data <- SimStatsFromData(sp, ...)
+    Data <- SimulateDataForSpecies(sp, ...)
   } else {
     Data <- GetData(sp, ...)
   }
-  FM <- FitAModel(Data, model=model, classes=classes, verbose=verbose, ...)
+  FM <- FitAModel(Data, modelfn=modelfn, classes=classes, verbose=verbose, ...)
   #  FM <- FitAModel(Data, classes=classes, verbose=verbose, pred=TRUE, valid = TRUE)
 
   if(onlySumm) {

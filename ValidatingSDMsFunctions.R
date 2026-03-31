@@ -305,7 +305,7 @@ SimCorrReg <- function(species, nsim=5, stats="corr",
 
 
 # Function to get regression coefficient from simulation.
-GetRegCoef <- function(ns, PAd, POd, sims, envnames) {
+GetValidCoefs <- function(ns, PAd, POd, sims, envnames, modelfn = "FitGLM") {
   PAd <- cbind(PAd, simpres=sims$simPA[,ns])
   POd <- cbind(POd, simpres=sims$simPO[,ns])
 
@@ -316,9 +316,9 @@ GetRegCoef <- function(ns, PAd, POd, sims, envnames) {
                                                  2, attr(POd, "envsds"), "/")
   }
 
-  mod <- FitMaxEnt(dat=POd, EnvNames=envnames, RespName="simpres", PA=FALSE, classes="l")
-  PAd$MxPred <-  predict(mod, PAd, type="link")
-  PAd$MxPred <-  PAd$MxPred - mean(PAd$MxPred)
+  POmod <- modelfn(dat=POd, EnvNames=envnames, RespName="simpres", PA=FALSE, classes="l")
+  PAd$POPred <-  predict(mod, POmod, type="link")
+  PAd$POPred <-  PAd$POPred - mean(PAd$POPred)
   validmod <- glm(simpres~MxPred, data=PAd, family=binomial(logit))
   coef(validmod)[2]
 }

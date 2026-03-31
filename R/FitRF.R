@@ -11,17 +11,21 @@
 #' @param PA Logical, should the data bse assumeed to be PA? Defaults to FALSE
 #' @param object RFpred object
 #' @param newdata Data frame of new data
+#' @param ... Other arguments passed to predict.randomForest() or FitRF()
 #' @returns   An object of class randomforest and RFpred. The latter is needed
 #'  to allow prediction on the logit scale.
 #' @details
 #'  This fits a default random forest. The predict function is needed for internal
 #'  compatability.
 #'
+#'The ... in FitRF() is currently only there to allow FitModel() to call is and
+#'pass unused arguments through.
+#'
 #' @examples
 #' \dontrun{FitRF(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}
+#' @export
 #'
-FitRF <- function(dat, EnvNames, RespName="occ", PA=FALSE) {
-  require(randomForest)
+FitRF <- function(dat, EnvNames, RespName="occ", PA=FALSE, ...) {
   EnvNamesNotInData <- EnvNames[!sapply(EnvNames, function(EN, dtn) EN%in%dtn, dtn=names(dat))]
   if(length(EnvNamesNotInData)>0) {
     stop(paste0("Variables ", paste(EnvNamesNotInData, collapse=", "), " not in dat"))
@@ -33,7 +37,7 @@ FitRF <- function(dat, EnvNames, RespName="occ", PA=FALSE) {
     wt <- 1 + dat$occ*99
   }
 
-  RF <- randomForest::randomForest(x = PO[,EnvNames], y = factor(PO[,RespName], levels=c(0,1)), weights= wt)
+  RF <- randomForest::randomForest(x = dat[,EnvNames], y = factor(dat[,RespName], levels=c(0,1)), weights= wt)
   class(RF) <- c("RFpred", class(RF))
   RF
 }

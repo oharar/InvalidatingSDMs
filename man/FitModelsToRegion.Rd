@@ -7,10 +7,10 @@
 FitModelsToRegion(
   region,
   remove = c("siteid", "spid", "x", "y", "occ", "group"),
-  model = "glm",
+  modelfn = FitGLM,
   classes = "l",
   verbose = FALSE,
-  POthreshold = 20,
+  threshold = NULL,
   link = "logit",
   ...
 )
@@ -21,19 +21,18 @@ FitModelsToRegion(
 \item{remove}{Variables in data to remove as they are not environmental.
 Default: c("siteid", "spid", "x", "y", "occ", "group")}
 
-\item{model}{model to fit. Defualts to GLM}
+\item{modelfn}{Function (FitGLM, FitMaxEnt, FitRF, FitGAM). Default FitGLM}
 
 \item{classes}{Classes for modelfit, e.g. "lqpth" for MaxEnt, "lqi" for GLM. Default "l"}
 
 \item{verbose}{logical, message update how far it's got? Defaults to FALSE}
 
-\item{POthreshold}{Minimum number of PO points for analysis. Default: 20}
+\item{threshold}{Minimum number of PO and PA points for analysis (same threshold
+for both). Default: 20}
 
 \item{link}{link function for validation model. Default: logit.}
 
 \item{...}{Additional arguments. None used.}
-
-\item{sim}{Should the data be simulated? Defaults to FALSE}
 }
 \value{
 List of FitModelsToSpecies() output
@@ -46,5 +45,4 @@ Takes ages
 }
 \examples{
 \dontrun{FitModelsToRegion("SWI")}
-
 }

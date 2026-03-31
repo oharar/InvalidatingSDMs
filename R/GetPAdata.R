@@ -7,6 +7,8 @@
 #' @returns Either a data frame (if sf==FALSE) or an sf object, with the presence-absence data
 #' @examples
 #' \dontrun{GetPAdata("can02")}
+#' @export
+#' @importFrom stats sd
 #'
 
 GetPAdata <- function(sp, removenames = c("siteid", "spid", "x", "y", "occ", "group", "geometry"),
@@ -14,13 +16,13 @@ GetPAdata <- function(sp, removenames = c("siteid", "spid", "x", "y", "occ", "gr
   region <- toupper(gsub("[0-9]*", "", sp))
 
   if(region%in%c("NSW", "AWT")) {
-    Potmp <- disPo(region)
+    Potmp <- disdat::disPo(region)
     grp <- Potmp$group[Potmp$spid==sp][1]
-    PA <- disPa(region, group = grp)[,c("siteid", sp)]
-    PAEnv <- disEnv(region, group = grp)
+    PA <- disdat::disPa(region, group = grp)[,c("siteid", sp)]
+    PAEnv <- disdat::disEnv(region, group = grp)
   } else {
-    PA <- disPa(region)[,c("siteid", sp)]
-    PAEnv <- disEnv(region)
+    PA <- disdat::disPa(region)[,c("siteid", sp)]
+    PAEnv <- disdat::disEnv(region)
   }
   PAEnv <- ConvertFactors(dat=PAEnv, region=region)
   PA[,sp] <- factor(PA[,sp], levels=c(0,1))
@@ -29,7 +31,8 @@ GetPAdata <- function(sp, removenames = c("siteid", "spid", "x", "y", "occ", "gr
   PAdata <- merge(PA, PAEnv, by="siteid")
 
   if(sf) {
-    PAdata <- sf::st_as_sf(PAdata, coords = c("x", "y"), crs = disCRS(region)) # subset the species
+    PAdata <- sf::st_as_sf(PAdata, coords = c("x", "y"),
+                           crs = disdat::disCRS(region)) # subset the species
   }
 
   if(scale) {

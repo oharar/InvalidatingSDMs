@@ -4,7 +4,7 @@
 \alias{FitMaxEnt}
 \title{Fit a MaxEnt model}
 \usage{
-FitMaxEnt(dat, EnvNames, RespName = "occ", PA = FALSE, classes = "l")
+FitMaxEnt(dat, EnvNames, RespName = "occ", PA = FALSE, classes = "l", ...)
 }
 \arguments{
 \item{dat}{Data frame of data to be used}
@@ -17,6 +17,8 @@ FitMaxEnt(dat, EnvNames, RespName = "occ", PA = FALSE, classes = "l")
 
 \item{classes}{What model should be fitted? Character vector, default "l",
 but any elements from "lqpth" can be used.}
+
+\item{...}{Not used, but allows FitModel() to work safely}
 }
 \value{
 A maxnet object: see ?maxnet for details. Or NULL if the model fit fails.
@@ -31,5 +33,4 @@ The function will try to fit the full model, but will delete terms (starting
 \examples{
 \dontrun{FitMaxEnt(trydata, RespName = "occ", EnvNames =names(trydata)[!names(trydata)=="occ"],
          classes="lqpth")}
-
 }

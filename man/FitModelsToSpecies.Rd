@@ -6,7 +6,7 @@
 \usage{
 FitModelsToSpecies(
   sp,
-  model = "glm",
+  modelfn = FitGLM,
   classes = "l",
   verbose = FALSE,
   sim = FALSE,
@@ -19,7 +19,7 @@ FitModelsToSpecies(
 \arguments{
 \item{sp}{species}
 
-\item{model}{Which model to fit. Currently either "maxent" or "glm". Default: glm}
+\item{modelfn}{Function (FitGLM, FitMaxEnt, FitRF, FitGAM). Default FitGLM}
 
 \item{classes}{Classes for modelfit, e.g. "lqpth" for MaxEnt, "lqi" for GLM}
 
@@ -46,5 +46,4 @@ If sim=TRUE, it simulates data with SimStatsFromData()
 }
 \examples{
 \dontrun{FitModelsToSpecies("can02")}
-
 }

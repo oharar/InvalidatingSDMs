@@ -6,6 +6,7 @@
 #' @param PA Logical, should the data bse assumeed to be PA? Defaults to FALSE
 #' @param classes What model should be fitted? Character vector, default "l",
 #'     but any elements from "lqpth" can be used.
+#' @param ... Not used, but allows FitModel() to work safely
 #' @returns   A maxnet object: see ?maxnet for details. Or NULL if the model fit fails.
 #' @details
 #'  The function will try to fit the full model, but will delete terms (starting
@@ -14,10 +15,10 @@
 #' @examples
 #' \dontrun{FitMaxEnt(trydata, RespName = "occ", EnvNames =names(trydata)[!names(trydata)=="occ"],
 #'          classes="lqpth")}
+#' @export
 #'
 
-FitMaxEnt <- function(dat, EnvNames, RespName="occ", PA=FALSE, classes="l") {
-  require(glmnet)
+FitMaxEnt <- function(dat, EnvNames, RespName="occ", PA=FALSE, classes="l", ...) {
   EnvNamesNotInData <- EnvNames[!sapply(EnvNames, function(EN, dtn) EN%in%dtn, dtn=names(dat))]
   if(length(EnvNamesNotInData)>0) {
     stop(paste0("Variables ", paste(EnvNamesNotInData, collapse=", "), " not in dat"))
@@ -28,8 +29,10 @@ FitMaxEnt <- function(dat, EnvNames, RespName="occ", PA=FALSE, classes="l") {
                        str=classes)
 
   for(cl in TryClasses) {
-    mod <- tryCatch(maxnet(p=dat[,RespName, drop=TRUE], data=dat[,EnvNames, drop=TRUE], wt=wt,
-                           f=maxnet.formula(p=dat[,RespName, drop=TRUE], data=dat[,EnvNames, drop=TRUE],
+    mod <- tryCatch(maxnet::maxnet(p=dat[,RespName, drop=TRUE],
+                                   data=dat[,EnvNames, drop=TRUE], wt=wt,
+                           f=maxnet::maxnet.formula(p=dat[,RespName, drop=TRUE],
+                                                    data=dat[,EnvNames, drop=TRUE],
                                             classes=cl)),
                     error = function(msg){ return(NULL) })
     if(is.null(mod)) {
