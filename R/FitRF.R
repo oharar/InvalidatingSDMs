@@ -11,6 +11,8 @@
 #' @param PA Logical, should the data bse assumeed to be PA? Defaults to FALSE
 #' @param object RFpred object
 #' @param newdata Data frame of new data
+#' @param type type of prediction. Default is "prob", alternative in "link",
+#' which will return the centred log odds
 #' @param ... Other arguments passed to predict.randomForest() or FitRF()
 #' @returns   An object of class randomforest and RFpred. The latter is needed
 #'  to allow prediction on the logit scale.
@@ -31,22 +33,20 @@ FitRF <- function(dat, EnvNames, RespName="occ", PA=FALSE, ...) {
     stop(paste0("Variables ", paste(EnvNamesNotInData, collapse=", "), " not in dat"))
   }
 
-  wt <- if(PA) {
-    wt <- 1
-  } else {
-    wt <- 1 + dat$occ*99
-  }
-
-  RF <- randomForest::randomForest(x = dat[,EnvNames], y = factor(dat[,RespName], levels=c(0,1)), weights= wt)
+  RF <- randomForest::randomForest(x = dat[,EnvNames], y = factor(dat[,RespName], levels=c(0,1)))
   class(RF) <- c("RFpred", class(RF))
   RF
 }
 
 # Predict from random forest. Need this to get linear scale.
 #' @rdname FitRF
-predict.RFpred <- function(object, newdata, ...) {
-  res <- randomForest:::predict.randomForest(object, newdata=newdata, type="prob", ...)
-  res <- log(res[,"1"]/(1-res[,"1"]))
-  res <- res - mean(res)
+#' @export predict.RFpred
+#' @export
+predict.RFpred <- function(object, newdata, type="prob", ...) {
+  res <- randomForest:::predict.randomForest(object, newdata=newdata, type="prob", ...)[,"1"]
+  if(type=="link") {
+    res <- log(res/(1-res))
+    res <- res - mean(res[is.finite(res)])
+  }
   res
 }

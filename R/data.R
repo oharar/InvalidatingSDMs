@@ -1,13 +1,13 @@
-#' AllGAM.lqpth
+#' AllGAM
 #' Output from FitModelsToRegion() for all region and fitting a GAM
 #'
 #' @format
 #' List of regions, each one is a list of species, and each species element has
 #' output from FitGAM()
 #'
-"AllGAM.lqpth"
+"AllGAM"
 
-#' AllGAM.lqpth.sp
+#' AllGAM.sp
 #' Output from FitModelsToRegion() for all regions and fitting a GAM, using other
 #' species presences as pseudo-absences
 #'
@@ -15,26 +15,27 @@
 #' List of regions, each one is a list of species, and each species element has
 #' output from FitGAM()
 #'
-"AllGAM.lqpth.sp"
+"AllGAM.sp"
 
-#' AllGLM.lqpth
-#' Output from FitModelsToRegion() for all regions and fitting a GLM
+#' AllGLM.lqi
+#' Output from FitModelsToRegion() for all regions and fitting a GLM, with quadratic
+#' and first order interaction terms
 #'
 #' @format
 #' List of regions, each one is a list of species, and each species element has
 #' output from FitGLM()
 #'
-"AllGLM.lqpth"
+"AllGLM.lqi"
 
-#' AllGLM.lqpth.sp
+#' AllGLM.lqi.sp
 #' Output from FitModelsToRegion() for all regions and fitting a GLM, using other
-#' species presences as pseudo-absences
+#' species presences as pseudo-absences, with quadratic and first order interaction terms
 #'
 #' @format
 #' List of regions, each one is a list of species, and each species element has
 #' output from FitGM()
 #'
-"AllGLM.lqpth.sp"
+"AllGLM.lqi.sp"
 
 #' AllMaxEnt.lqpth
 #' Output from FitModelsToRegion() for all regions and fitting MaxEnt
@@ -55,16 +56,16 @@
 #'
 "AllMaxEnt.lqpth.sp"
 
-#' AllRF.lqpth
+#' AllRF
 #' Output from FitModelsToRegion() for all regions and fitting a random forest
 #'
 #' @format
 #' List of regions, each one is a list of species, and each species element has
 #' output from FitRF()
 #'
-"AllRF.lqpth"
+"AllRF"
 
-#' ‘AllRF.lqpth.sp’
+#' ‘AllRF.sp’
 #' Output from FitModelsToRegion() for all regions and fitting a randome forest, using other
 #' species presences as pseudo-absences
 #'
@@ -72,5 +73,5 @@
 #' List of regions, each one is a list of species, and each species element has
 #' output from FitRF()
 #'
-"AllRF.lqpth.sp"
+"AllRF.sp"
 

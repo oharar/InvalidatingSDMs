@@ -32,7 +32,7 @@ FitGAM <- function(dat, EnvNames, RespName="occ", PA=FALSE, ...) {
     wt <- 1 + dat$occ*99
   }
 
-  mod <- mgcv::gam(form, data=dat, family="binomial")
+  mod <- mgcv::gam(form, data=dat, family="binomial", weights = wt)
 
   mod
 }

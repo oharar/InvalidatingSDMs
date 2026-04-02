@@ -7,7 +7,7 @@
 \usage{
 FitRF(dat, EnvNames, RespName = "occ", PA = FALSE, ...)
 
-\method{predict}{RFpred}(object, newdata, ...)
+\method{predict}{RFpred}(object, newdata, type = "prob", ...)
 }
 \arguments{
 \item{dat}{Data frame of data to be used}
@@ -23,6 +23,9 @@ FitRF(dat, EnvNames, RespName = "occ", PA = FALSE, ...)
 \item{object}{RFpred object}
 
 \item{newdata}{Data frame of new data}
+
+\item{type}{type of prediction. Default is "prob", alternative in "link",
+which will return the centred log odds}
 }
 \value{
 An object of class randomforest and RFpred. The latter is needed

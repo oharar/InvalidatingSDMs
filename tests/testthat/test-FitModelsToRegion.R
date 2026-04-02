@@ -16,3 +16,15 @@ test_that("output has correct values for swi06", {
   })
 
 expect_snapshot(mods)
+
+
+
+test_that("Works with random forest", {
+  mods <- FitModelsToRegion(region="SWI", remove=c("siteid", "spid", "x", "y", "occ", "group"),
+                            modelfn=FitRF, classes="l", verbose=FALSE, threshold = 3000,
+                            link="logit")
+  expect_equal(length(mods), 3)
+  expect_equal(names(mods), c("swi06", "swi13", "swi28"))
+  expect_equal(length(mods[[1]]), 3)
+  expect_equal(names(mods[[1]]), c("alpha", "coefficients", "confint"))
+})

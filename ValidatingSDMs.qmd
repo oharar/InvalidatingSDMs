@@ -17,7 +17,7 @@ execute:
 library(InvalidatingSDMs)
 library(future.apply)
 
-UpdateEverything <- FALSE # Crap conditional cache invalidation
+UpdateEverything <- TRUE # Crap conditional cache invalidation. Now I just have to sort out naming things
 Regions <- c("AWT", "CAN", "NSW", "NZ", "SA", "SWI")
 RemoveNames <- c("siteid", "spid", "x", "y", "occ", "group",  "PresAbs", "geometry")
 Sizes <- c(AWT=5e4, CAN=1e5, NSW=1e5, NZ=1e5, SA=5e5, SWI=5e4)
@@ -161,14 +161,14 @@ Simulations were used to explore the outcomes when there is no model misfit. For
 #| eval: true
 
 # Fit MaxEnt models
-if(!file.exists("data/AllMaxEntlqpth.RData") | UpdateEverything) {
+if(!file.exists("data/AllMaxEnt.lqpth.rda") | UpdateEverything) {
   # Fit MaxEnt models with all features
   AllMaxEnt.lqpth <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
                             modelfn=FitMaxEnt, remove=RemoveNames, 
                             classes="lqpth", valid = TRUE, pred=TRUE)
   save(AllMaxEnt.lqpth, file="data/AllMaxEnt.lqpth.rda", compress = "xz")
 } else {
-  load("data/AllMaxEntlqpth.RData")
+  load("data/AllMaxEnt.lqpth.rda")
 }
 if(!file.exists("data/AllMaxEnt.lqpth.sp.rda") | UpdateEverything) {
     AllMaxEnt.lqpth.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
@@ -183,70 +183,70 @@ if(!file.exists("data/AllMaxEnt.lqpth.sp.rda") | UpdateEverything) {
 
 # Fit GLMs
 
-if(!file.exists("data/AllGLMlqpth.RData") | UpdateEverything) {
+if(!file.exists("data/AllGLM.lqi.rda") | UpdateEverything) {
   # Fit GLM models with all features
-  AllGLM.lqpth <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+  AllGLM.lqi <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
                             modelfn=FitGLM, remove=RemoveNames, 
                             classes="lqi", valid = TRUE, pred=TRUE)
-  save(AllGLM.lqpth, file="data/AllGLM.lqpth.rda", compress = "xz")
+  save(AllGLM.lqi, file="data/AllGLM.lqi.rda", compress = "xz")
 } else {
-  load("data/AllGLMlqpth.RData")
+  load("data/AllGLM.lqi.rda")
 }
-if(!file.exists("data/AllGLM.lqpth.sp.rda") | UpdateEverything) {
-    AllGLM.lqpth.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+if(!file.exists("data/AllGLM.lqi.sp.rda") | UpdateEverything) {
+    AllGLM.lqi.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
                             modelfn=FitGLM, remove=RemoveNames, 
                                  classes="lqi", valid = TRUE, otherSpBG=TRUE, 
                                  pred=TRUE)
-  save(AllGLM.lqpth.sp, file="data/AllGLM.lqpth.sp.rda", compress = "xz")
+  save(AllGLM.lqi.sp, file="data/AllGLM.lqi.sp.rda", compress = "xz")
   } else {
-  load("data/AllGLM.lqpth.sp.rda")
+  load("data/AllGLM.lqi.sp.rda")
 }
-
-
-
-# Fit GAMs
-
-if(!file.exists("Results/AllGAMlqpth.RData") | UpdateEverything) {
-  # Fit GAM models with all features
-  AllGAM.lqpth <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitGAM, remove=RemoveNames, 
-                            valid = TRUE, pred=TRUE)
-  save(AllGAM.lqpth, file="data/AllGAM.lqpth.rda", compress = "xz")
-} else {
-  load("Results/AllGAMlqpth.RData")
-}
-if(!file.exists("Results/AllGAM.lqpth.sp.rda") | UpdateEverything) {
-    AllGAM.lqpth.sp <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitGAM, remove=RemoveNames, 
-                                 valid = TRUE, otherSpBG=TRUE, 
-                                 pred=TRUE)
-  save(AllGAM.lqpth.sp, file="data/AllGAM.lqpth.sp.rda", compress = "xz")
-  } else {
-  load("Results/AllGAM.lqpth.sp.rda")
-}
-
 
 
 # Fit RFs
 
-if(!file.exists("Results/AllRFlqpth.RData") | UpdateEverything) {
+if(!file.exists("Results/AllRF.rda") | UpdateEverything) {
   # Fit RF models with all features
-  AllRF.lqpth <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+  AllRF <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
                             modelfn=FitRF, remove=RemoveNames, 
                             valid = TRUE, pred=TRUE)
-  save(AllRF.lqpth, file="data/AllRF.lqpth.rda", compress = "xz")
+  save(AllRF.lqpth, file="data/AllRF.rda", compress = "xz")
 } else {
-  load("Results/AllRFlqpth.RData")
+  load("Results/AllRF.rda")
 }
-if(!file.exists("Results/AllRF.lqpth.sp.rda") | UpdateEverything) {
-    AllRF.lqpth.sp <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+
+if(!file.exists("Results/AllRF.sp.rda") | UpdateEverything) {
+    AllRF.sp <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
                             modelfn=FitRF, remove=RemoveNames, 
                                  valid = TRUE, otherSpBG=TRUE, 
                                  pred=TRUE)
-  save(AllRF.lqpth.sp, file="data/AllRF.lqpth.sp.rda", compress = "xz")
+  save(AllRF.sp, file="data/AllRF.sp.rda", compress = "xz")
   } else {
-  load("Results/AllRF.lqpth.sp.rda")
+  load("Results/AllRF.sp.rda")
 }
+
+# Fit GAMs
+plan(sequential) ## Run in parallel on local computer, with 6 nodes (cores?)
+
+if(!file.exists("Results/AllGAM.rda") | UpdateEverything) {
+  # Fit GAM models with all features
+  AllGAM <- sapply(Regions, FitModelsToRegion, verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE)
+  save(AllGAM, file="data/AllGAM.rda", compress = "xz")
+} else {
+  load("Results/AllGAM.rda")
+}
+if(!file.exists("Results/AllGAM.lqpth.sp.rda") | UpdateEverything) {
+    AllGAM.sp <- sapply(Regions, FitModelsToRegion, verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                                 valid = TRUE, otherSpBG=TRUE, 
+                                 pred=TRUE)
+  save(AllGAM.sp, file="data/AllGAM.sp.rda", compress = "xz")
+  } else {
+  load("data/AllGAM.lqpth.sp.rda")
+}
+plan(multisession, workers = 6) ## Run in parallel on local computer, with 6 nodes (cores?)
 
 
 ```
@@ -266,14 +266,14 @@ if(!file.exists("Results/AllRF.lqpth.sp.rda") | UpdateEverything) {
 if(!file.exists("Results/SimulationsGoF.txt") | UpdateEverything) {
 # This takes about a day with 6 cores running.
 cat("Species", "corMxPA", "AUC", "TSS", "beta", "AUC.CV", "TSS.CV\n", sep=",",
-        file="Results/SimulationsGoF.lqpth.RData")
+        file="data/SimulationsGoF.lqpth.RData")
 
   Regions <- c("SA", "SWI", "AWT", "CAN", "NZ", "NSW")
- SimGoF <- lapply(Regions, RunSimulatedStats, nsims=50, future.seed=TRUE,
+ SimGoF <- lapply(Regions, RunSimulatedStats, nsims=5, future.seed=TRUE,
                   sizes = Sizes, classes="lqpth",
-                  outfile="Results/SimulationsGoF.txt")
+                  outfile="data/SimulationsGoF.txt")
  names(SimGoF) <- Regions
-   save(SimGoF, file="Results/SimulationsGoF.lqpth.RData")
+   save(SimGoF, file="data/SimulationsGoF.lqpth.rda", compress = "xz")
 
  # SimGoF.AWT <- RunSimulatedStats("AWT", nsims=50, future.seed=TRUE, # classes="lqpth", 
  #                  sizes = Sizes, outfile="Results/SimulationsGoF.txt")
@@ -291,7 +291,7 @@ cat("Species", "corMxPA", "AUC", "TSS", "beta", "AUC.CV", "TSS.CV\n", sep=",",
  # names(SimGoF) <- c("AWT", "CAN", "NSW", "NZ", "SA", "SWI")
 #  save(SimGoF, file="Results/SimulationsGoF.l.RData")
 } else {
-  load("Results/SimulationsGoF.lqpth.RData")
+  load("Results/SimulationsGoF.lqpth.rda")
 }
 
 ```
@@ -457,7 +457,7 @@ GetInts <- function(region, dat) {
   res
 }
 
-Intercepts <- sapply(Regions, GetInts, dat=AllCoefs.lqpth.sp)
+Intercepts <- sapply(Regions, GetInts, dat=AllMaxEnt.lqpth)
 
 # par(mfrow=c(2,3))
 # lapply(Intercepts, plot)
@@ -481,16 +481,43 @@ IntCor <- unlist(lapply(Intercepts, function(x) cor(x)[1,2]))
 #| eval: true
 #| fig-cap: "Estimated intercept and slope for calibration of predictions to presence absence data, from Maxent model with all features."
 
-GoFstats.MxaEnt <- lapply(AllCoefs.lqpth.sp, function(reg) {
+ExtractGof <- function(lst.sp, model="PO") {
+  c(beta = as.numeric(lst.sp$coefficients["POPred"]), AUC = lst.sp$valid["AUC", model],
+    TSS = lst.sp$valid["TSS", model])
+}
+
+GoFstats.MaxEnt <- lapply(AllMaxEnt.lqpth, function(reg) {
   lst <- lapply(reg, ExtractGof)
   as.data.frame(do.call(rbind, lst))
 })
 
 # Poor AUCs
-AUCs <- unlist(lapply(GoFstats.MxaEnt, function(x) x$AUC))
+AUCs <- unlist(lapply(GoFstats.MaxEnt, function(x) x$AUC))
 GoFCorrelations <- as.data.frame(do.call(rbind, lapply(GoFstats.MxaEnt, function(df) cor(df)["beta", c("AUC", "TSS")])))
 
-PlotGoFStats(GoFstats.MxaEnt)
+PlotGoFStats <- function(GoFstats) {
+  par(mfcol=c(3,4), mar=c(2,2,4,1), oma=c(2,2,0,0))
+  sapply(names(GoFstats), PlotGoF, lst=GoFstats, statx="AUC", staty="beta", xlim=c(0,1))
+  mtext("AUC", 1, outer=TRUE, adj=0.25)
+  mtext("Slope", 2, outer=TRUE, line=0.5)
+  
+  # par(mfrow=c(2,3), mar=c(3,2,4,1), oma=c(2,2,0,0))
+  sapply(names(GoFstats), PlotGoF, lst=GoFstats, statx="TSS", staty="beta")
+  mtext("TSS", 1, outer=TRUE, adj=0.75)
+  
+}
+
+PlotGoF <- function(nm, lst, statx, staty, ...) {
+  df <- lst[[nm]]
+  plot(df[,statx], df[,staty], type="n", xlab="", ylab="", main=nm,...) 
+  if(staty=="beta") rect(-100, 0, 100, 1, col="pink", border=NA)
+  if(statx=="AUC") abline(v=0.7, lty=2)
+  if(statx=="TSS") abline(v=0.0, lty=2)
+  
+  points(df[,statx], df[,staty]) 
+}
+
+PlotGoFStats(GoFstats.MaxEnt)
 
 ```
 

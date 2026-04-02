@@ -47,7 +47,7 @@ FitAModel <- function(Data, modelfn = FitGLM, classes="l", verbose=FALSE, link="
                  glm = coef(POmod)["(Intercept)"],
                  maxnet = POmod$alpha,
                  gam = coef(POmod)["(Intercept)"],
-                 RFpred = mean(POmod$predicted))
+                 RFpred = mean(as.numeric(as.character(POmod$predicted))))
 
   if(verbose) message("PO model for ", Data$species, " done")
 
@@ -57,7 +57,11 @@ FitAModel <- function(Data, modelfn = FitGLM, classes="l", verbose=FALSE, link="
     res <- NULL
   } else {
     Data$PA$POPred <-  predict(POmod, Data$PA, type="link")
-    Data$PA$POPred <-  Data$PA$POPred - mean(Data$PA$POPred)
+    Data$PA$POPred <-  Data$PA$POPred - mean(Data$PA$POPred[is.finite(Data$PA$POPred)])
+    if(any(!is.finite(Data$PA$POPred))) {
+      Data$PA$POPred <- pmax(-20, Data$PA$POPred)
+      Data$PA$POPred <- pmin(20, Data$PA$POPred)
+    }
     validmod <- glm(PresAbs~POPred, data=Data$PA, family=binomial(link))
 
     # Fit  model to PA data as PA
