@@ -210,7 +210,7 @@ if(!file.exists("Results/AllRF.rda") | UpdateEverything) {
   AllRF <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
                             modelfn=FitRF, remove=RemoveNames, 
                             valid = TRUE, pred=TRUE)
-  save(AllRF.lqpth, file="data/AllRF.rda", compress = "xz")
+  save(AllRF, file="data/AllRF.rda", compress = "xz")
 } else {
   load("Results/AllRF.rda")
 }
