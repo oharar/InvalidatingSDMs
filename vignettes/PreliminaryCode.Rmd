@@ -1,0 +1,270 @@
+---
+title: "Preliminary Code"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PreliminaryCode}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## Introduction
+
+```{r}
+#| label: Setup
+#| echo: true
+#| message: false
+
+# knitr::opts_chunk$set(dpi = 48)
+library(InvalidatingSDMs)
+library(future.apply)
+
+UpdateEverything <- FALSE # Crap conditional cache invalidation. Now I just have to sort out naming things
+Regions <- c("AWT", "CAN", "NSW", "NZ", "SA", "SWI")
+RemoveNames <- c("siteid", "spid", "x", "y", "occ", "group",  "PresAbs", "geometry")
+Sizes <- c(AWT=5e4, CAN=1e5, NSW=1e5, NZ=1e5, SA=5e5, SWI=5e4)
+
+plan(multisession, workers = 6) ## Run in parallel on local computer, with 6 nodes (cores?)
+
+```
+
+
+This is code for runs to fit models, simluations etc. Most of it takes a long time to run, so if you just knit this it will take days.
+
+
+## Fitting the models
+
+These are ordered from quickest to slowest. 
+
+
+```{r}
+#| label: CreateFitsGLM
+#| echo: true
+#| warning: false
+#| message: false
+#| eval: true
+
+# Fit GLMs
+
+if(!file.exists("../data/AllGLM.lqi.rda") | UpdateEverything) {
+  # Fit GLM models with all features
+  AllGLM.lqi <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+                            modelfn=FitGLM, remove=RemoveNames, 
+                            classes="lqi", valid = TRUE, pred=TRUE)
+  save(AllGLM.lqi, file="data/AllGLM.lqi.rda", compress = "xz")
+} 
+if(!file.exists("../data/AllGLM.lqi.sp.rda") | UpdateEverything) {
+    AllGLM.lqi.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+                            modelfn=FitGLM, remove=RemoveNames, 
+                                 classes="lqi", valid = TRUE, otherSpBG=TRUE, 
+                                 pred=TRUE)
+  save(AllGLM.lqi.sp, file="data/AllGLM.lqi.sp.rda", compress = "xz")
+  }
+```
+
+
+```{r}
+#| label: CreateFitsMaxEnt
+#| echo: true
+#| warning: false
+#| message: false
+#| eval: true
+
+# Fit MaxEnt models
+if(!file.exists("../data/AllMaxEnt.lqpth.rda") | UpdateEverything) {
+  # Fit MaxEnt models with all features
+  AllMaxEnt.lqpth <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+                            modelfn=FitMaxEnt, remove=RemoveNames, 
+                            classes="lqpth", valid = TRUE, pred=TRUE)
+  save(AllMaxEnt.lqpth, file="data/AllMaxEnt.lqpth.rda", compress = "xz")
+}
+if(!file.exists("../data/AllMaxEnt.lqpth.sp.rda") | UpdateEverything) {
+    AllMaxEnt.lqpth.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+                            modelfn=FitMaxEnt, remove=RemoveNames, 
+                                 classes="lqpth", valid = TRUE, otherSpBG=TRUE, 
+                                 pred=TRUE)
+  save(AllMaxEnt.lqpth.sp, file="data/AllMaxEnt.lqpth.sp.rda", compress = "xz")
+  }
+```
+
+
+Note that the random forest is stochastic, so you may get slightly different results
+
+```{r}
+#| label: CreateFitsRF
+#| echo: true
+#| warning: false
+#| message: false
+#| eval: true
+
+if(!file.exists("../data/AllRF.rda") | UpdateEverything) {
+  # Fit RF models with all features
+  AllRF <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+                            modelfn=FitRF, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE)
+  save(AllRF, file="../data/AllRF.rda", compress = "xz")
+}
+
+if(!file.exists("../data/AllRF.sp.rda") | UpdateEverything) {
+    AllRF.sp <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
+                            modelfn=FitRF, remove=RemoveNames, 
+                                 valid = TRUE, otherSpBG=TRUE, 
+                                 pred=TRUE)
+  save(AllRF.sp, file="data/AllRF.sp.rda", compress = "xz")
+  }
+```
+
+The GAMs have been creating problems, so their fitting is split up:
+
+```{r}
+#| label: CreateFitsGAM
+#| echo: false
+#| warning: false
+#| message: false
+#| eval: false
+
+# Fit GAMs
+# plan(sequential) ## Run in parallel within GAM
+
+
+  mods <- FitModelsToRegion(region="SWI", remove=c("siteid", "spid", "x", "y", "occ", "group"),
+                            modelfn=FitGLM, classes="l", verbose=FALSE, threshold = 3000,
+                            link="logit", save=TRUE, path="../")
+
+ if(!file.exists("Results/AllGAM.rda") | UpdateEverything) {
+  # Fit GAM models with all features
+  AWTGAM <- FitModelsToRegion(Regions[1], verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE, save=TRUE, path="../")
+  save(AWTGAM, file="../data/AWTGAM.rda", compress = "xz")
+  
+# This sticks?
+  CANGAM <- FitModelsToRegion(Regions[2], verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE, save=TRUE, path="../")
+  save(CANGAM, file="../data/CANGAM.rda", compress = "xz")
+  
+# Error almost immediately: 
+  # Error in smooth.construct.tp.smooth.spec(object, dk$data, dk$knots) : 
+  # A term has fewer unique covariate combinations than specified maximum degrees of freedom
+
+  NSWGAM <- FitModelsToRegion(Regions[3], verbose=FALSE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE, save=TRUE, path="../")
+  save(NSWGAM, file="../data/NSWGAM.rda", compress = "xz")
+  
+  NZGAM <- FitModelsToRegion(Regions[4], verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE, save=TRUE, path="../")
+  save(NZGAM, file="../data/NZGAM.rda", compress = "xz")
+  
+  SAGAM <- FitModelsToRegion(Regions[5], verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE, save=TRUE, path="../")
+  save(SAGAM, file="../data/SAGAM.rda", compress = "xz")
+  
+  SWIGAM <- FitModelsToRegion(Regions[6], verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE)
+  save(SWIGAM, file="../data/SWIGAM.rda", compress = "xz")
+  
+  
+AllGAM <- list(AWT=AWTGAM, CAN=CANGAM, NSW=NSWGAM, NZ=NZGAM, SA=SAGAM, SWI=SWIGAM)
+  save(AllGAM, file="data/AllGAM.rda", compress = "xz")
+
+  
+  
+if(!file.exists("Results/AllGAM.rda") | UpdateEverything) {
+  # Fit GAM models with all features
+  AllGAM <- sapply(Regions, FitModelsToRegion, verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                            valid = TRUE, pred=TRUE, gam.coltrol=list(nthreads=6))
+  save(AllGAM, file="data/AllGAM.rda", compress = "xz")
+} else {
+  load("Results/AllGAM.rda")
+}
+if(!file.exists("Results/AllGAM.lqpth.sp.rda") | UpdateEverything) {
+    AllGAM.sp <- sapply(Regions, FitModelsToRegion, verbose=TRUE, 
+                            modelfn=FitGAM, remove=RemoveNames, 
+                                 valid = TRUE, otherSpBG=TRUE, 
+                                 pred=TRUE)
+  save(AllGAM.sp, file="data/AllGAM.sp.rda", compress = "xz")
+  } else {
+  load("data/AllGAM.lqpth.sp.rda")
+}
+
+}
+
+```
+
+
+
+### Internal Cross-validation
+
+This is currently not evaluated.
+
+First, the spatial cross-valiation.
+
+```{r}
+#| label: CreateSpatCVs
+#| echo: false
+#| warning: false
+#| message: false
+#| eval: false
+
+if(!file.exists("../data/CrossValidSpat.RData") | UpdateEverything) {
+  
+  CVspat <- sapply(Regions, function(region, Sizes) {
+    bgEnv <- disBg(region)
+    SpNames <- unique(disPo(region)$spid)
+
+    CVstats <- sapply(SpNames, function(sp, ...) tryCatch(CalcCVStatistic(sp, ...), 
+                     error = function(msg){ return(c(NaN, NaN)) }), 
+                      k=5, size=5e4, classes="lqpth", 
+                      Sizes=Sizes, spatial=TRUE, removenames=RemoveNames)
+    CVstats
+  }, Sizes=Sizes, simplify=FALSE)
+  #  message(reg, " done")
+  
+  save(CVspat, file="Results/CrossValidSpat.RData")  
+} else {
+  load("Results/CrossValidSpat.RData")
+}
+```
+
+```{r}
+#| label: CreateNonSpatCVs
+#| echo: false
+#| warning: false
+#| message: false
+#| eval: false
+
+if(!file.exists("Results/CrossValidNonSpat.RData") | UpdateEverything) {
+  
+  CVnonspat <- sapply(Regions, function(region, Sizes) {
+    bgEnv <- disBg(region)
+    SpNames <- unique(disPo(region)$spid)
+    # CVstats <- sapply(SpNames, CalcCVStatistic, k=5, size=NULL, classes="lqpth", 
+    #                   Sizes=Sizes, spatial=FALSE, removenames=RemoveNames)
+        CVstats <- sapply(SpNames, function(sp, ...) tryCatch(CalcCVStatistic(sp, ...), 
+                     error = function(msg){ return(c(NaN, NaN)) }), 
+                      k=5, size=5e4, classes="lqpth", 
+                      Sizes=Sizes, spatial=FALSE, removenames=RemoveNames)
+
+    CVstats
+  }, Sizes=Sizes, simplify=FALSE)
+  #  message(reg, " done")
+  
+  save(CVnonspat, file="Results/CrossValidNonSpat.RData")  
+} else {
+  load("Results/CrossValidNonSpat.RData")
+}
+
+```
+

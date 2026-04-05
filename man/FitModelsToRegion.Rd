@@ -12,6 +12,8 @@ FitModelsToRegion(
   verbose = FALSE,
   threshold = NULL,
   link = "logit",
+  save = FALSE,
+  path = "",
   ...
 )
 }
@@ -32,6 +34,10 @@ for both). Default: 20}
 
 \item{link}{link function for validation model. Default: logit.}
 
+\item{save}{should the output be saved to its own file? Default FALSE}
+
+\item{path}{file path to data/tmp Default to "".}
+
 \item{...}{Additional arguments. None used.}
 }
 \value{
@@ -42,6 +48,7 @@ Get data and fit models for all species in a region
 }
 \details{
 Takes ages
+if save=TRUE, the output is saved to paste0(path, "data/tmp/", modelfn, sp, ".rda")).
 }
 \examples{
 \dontrun{FitModelsToRegion("SWI")}

@@ -25,6 +25,8 @@ Fit a GAM
 }
 \details{
 This fits a default GAM, so probably needs more work.
+ If there are less than 10 values for a numeric variables, it fits a linear effect
+ for that variable. 10 is arbitrary, but hopefully works.
 }
 \examples{
 \dontrun{POmod <- FitGAM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}

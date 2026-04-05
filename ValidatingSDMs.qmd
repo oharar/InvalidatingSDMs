@@ -153,103 +153,6 @@ The fit of the presence-only model to the presence-absence data was examined in 
 Simulations were used to explore the outcomes when there is no model misfit. For each species a logistic regression model with linear features was fitted to the presence-absence data. This model was then used to simulate presence only and presence-absence data. The presence only data were sampled without replacement from the background points from the data, with a probability proportional to the exponent of the propensity. The same number of points as in the original data were sampled. For the presence absence data the same model was used, including the same intercept. These data were then analysed with the same models as above [CHECK].
 
 
-```{r}
-#| label: CreateFits
-#| echo: false
-#| warning: false
-#| message: false
-#| eval: true
-
-# Fit MaxEnt models
-if(!file.exists("data/AllMaxEnt.lqpth.rda") | UpdateEverything) {
-  # Fit MaxEnt models with all features
-  AllMaxEnt.lqpth <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitMaxEnt, remove=RemoveNames, 
-                            classes="lqpth", valid = TRUE, pred=TRUE)
-  save(AllMaxEnt.lqpth, file="data/AllMaxEnt.lqpth.rda", compress = "xz")
-} else {
-  load("data/AllMaxEnt.lqpth.rda")
-}
-if(!file.exists("data/AllMaxEnt.lqpth.sp.rda") | UpdateEverything) {
-    AllMaxEnt.lqpth.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitMaxEnt, remove=RemoveNames, 
-                                 classes="lqpth", valid = TRUE, otherSpBG=TRUE, 
-                                 pred=TRUE)
-  save(AllMaxEnt.lqpth.sp, file="data/AllMaxEnt.lqpth.sp.rda", compress = "xz")
-  } else {
-  load("data/AllMaxEnt.lqpth.sp.rda")
-}
-
-
-# Fit GLMs
-
-if(!file.exists("data/AllGLM.lqi.rda") | UpdateEverything) {
-  # Fit GLM models with all features
-  AllGLM.lqi <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitGLM, remove=RemoveNames, 
-                            classes="lqi", valid = TRUE, pred=TRUE)
-  save(AllGLM.lqi, file="data/AllGLM.lqi.rda", compress = "xz")
-} else {
-  load("data/AllGLM.lqi.rda")
-}
-if(!file.exists("data/AllGLM.lqi.sp.rda") | UpdateEverything) {
-    AllGLM.lqi.sp <- future_sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitGLM, remove=RemoveNames, 
-                                 classes="lqi", valid = TRUE, otherSpBG=TRUE, 
-                                 pred=TRUE)
-  save(AllGLM.lqi.sp, file="data/AllGLM.lqi.sp.rda", compress = "xz")
-  } else {
-  load("data/AllGLM.lqi.sp.rda")
-}
-
-
-# Fit RFs
-
-if(!file.exists("Results/AllRF.rda") | UpdateEverything) {
-  # Fit RF models with all features
-  AllRF <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitRF, remove=RemoveNames, 
-                            valid = TRUE, pred=TRUE)
-  save(AllRF, file="data/AllRF.rda", compress = "xz")
-} else {
-  load("Results/AllRF.rda")
-}
-
-if(!file.exists("Results/AllRF.sp.rda") | UpdateEverything) {
-    AllRF.sp <- sapply(Regions, FitModelsToRegion, verbose=FALSE, 
-                            modelfn=FitRF, remove=RemoveNames, 
-                                 valid = TRUE, otherSpBG=TRUE, 
-                                 pred=TRUE)
-  save(AllRF.sp, file="data/AllRF.sp.rda", compress = "xz")
-  } else {
-  load("Results/AllRF.sp.rda")
-}
-
-# Fit GAMs
-plan(sequential) ## Run in parallel on local computer, with 6 nodes (cores?)
-
-if(!file.exists("Results/AllGAM.rda") | UpdateEverything) {
-  # Fit GAM models with all features
-  AllGAM <- sapply(Regions, FitModelsToRegion, verbose=TRUE, 
-                            modelfn=FitGAM, remove=RemoveNames, 
-                            valid = TRUE, pred=TRUE)
-  save(AllGAM, file="data/AllGAM.rda", compress = "xz")
-} else {
-  load("Results/AllGAM.rda")
-}
-if(!file.exists("Results/AllGAM.lqpth.sp.rda") | UpdateEverything) {
-    AllGAM.sp <- sapply(Regions, FitModelsToRegion, verbose=TRUE, 
-                            modelfn=FitGAM, remove=RemoveNames, 
-                                 valid = TRUE, otherSpBG=TRUE, 
-                                 pred=TRUE)
-  save(AllGAM.sp, file="data/AllGAM.sp.rda", compress = "xz")
-  } else {
-  load("data/AllGAM.lqpth.sp.rda")
-}
-plan(multisession, workers = 6) ## Run in parallel on local computer, with 6 nodes (cores?)
-
-
-```
 
 
 ```{r}
@@ -297,63 +200,6 @@ cat("Species", "corMxPA", "AUC", "TSS", "beta", "AUC.CV", "TSS.CV\n", sep=",",
 ```
 
 
-```{r}
-#| label: CreateSpatCVs
-#| echo: false
-#| warning: false
-#| message: false
-#| eval: true
-
-if(!file.exists("Results/CrossValidSpat.RData") | UpdateEverything) {
-  
-  CVspat <- sapply(Regions, function(region, Sizes) {
-    bgEnv <- disBg(region)
-    SpNames <- unique(disPo(region)$spid)
-
-    CVstats <- sapply(SpNames, function(sp, ...) tryCatch(CalcCVStatistic(sp, ...), 
-                     error = function(msg){ return(c(NaN, NaN)) }), 
-                      k=5, size=5e4, classes="lqpth", 
-                      Sizes=Sizes, spatial=TRUE, removenames=RemoveNames)
-    CVstats
-  }, Sizes=Sizes, simplify=FALSE)
-  #  message(reg, " done")
-  
-  save(CVspat, file="Results/CrossValidSpat.RData")  
-} else {
-  load("Results/CrossValidSpat.RData")
-}
-```
-
-```{r}
-#| label: CreateNonSpatCVs
-#| echo: false
-#| warning: false
-#| message: false
-#| eval: true
-
-if(!file.exists("Results/CrossValidNonSpat.RData") | UpdateEverything) {
-  
-  CVnonspat <- sapply(Regions, function(region, Sizes) {
-    bgEnv <- disBg(region)
-    SpNames <- unique(disPo(region)$spid)
-    # CVstats <- sapply(SpNames, CalcCVStatistic, k=5, size=NULL, classes="lqpth", 
-    #                   Sizes=Sizes, spatial=FALSE, removenames=RemoveNames)
-        CVstats <- sapply(SpNames, function(sp, ...) tryCatch(CalcCVStatistic(sp, ...), 
-                     error = function(msg){ return(c(NaN, NaN)) }), 
-                      k=5, size=5e4, classes="lqpth", 
-                      Sizes=Sizes, spatial=FALSE, removenames=RemoveNames)
-
-    CVstats
-  }, Sizes=Sizes, simplify=FALSE)
-  #  message(reg, " done")
-  
-  save(CVnonspat, file="Results/CrossValidNonSpat.RData")  
-} else {
-  load("Results/CrossValidNonSpat.RData")
-}
-
-```
-
 
 ## Results
 
@@ -377,6 +223,9 @@ CHECK THAT MEAN CENTRING IS WORKING.
 ```{r}
 #| label: SummStats
 #| echo: false
+
+  load("data/AllMaxEnt.lqpth.rda")
+
 Prop01 <- list2DF(lapply(AllMaxEnt.lqpth, function(reg) {
   slope <- unlist(lapply(reg, function(l) l$coefficients["PO"]))
   c(Good=sum(slope>0 & slope <1), VeryGood=sum(slope>0.5 & slope <1), Total=length(slope), 

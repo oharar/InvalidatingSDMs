@@ -71,7 +71,7 @@ FitAModel <- function(Data, modelfn = FitGLM, classes="l", verbose=FALSE, link="
     confintNA <- matrix(NA, nrow=2, ncol=2, dimnames = list(c("(Intercept)", "POPred"),
                                                             c("2.5 %", "97.5 %")))
 
-    res <- list(alpha = alpha,
+    res <- list(model= class(PAmod), alpha = alpha,
                 coefficients = coef(validmod),
                 #                confint = confint(validmod))
                 confint = tryCatch(confint(validmod), error = function(msg){ return(confintNA) }))

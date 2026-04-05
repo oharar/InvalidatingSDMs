@@ -8,6 +8,8 @@
 #' @returns   A gam object: ?mgcv::gam for details.
 #' @details
 #'  This fits a default GAM, so probably needs more work.
+#'  If there are less than 10 values for a numeric variables, it fits a linear effect
+#'  for that variable. 10 is arbitrary, but hopefully works.
 #'
 #' @examples
 #' \dontrun{POmod <- FitGAM(dat=Data$PO, EnvNames=Data$EnvNames, RespName="occ", PA=FALSE)}
@@ -22,17 +24,17 @@ FitGAM <- function(dat, EnvNames, RespName="occ", PA=FALSE, ...) {
   }
 
   dat$presfact <- dat[,RespName]!=0
-  IsFactor <- sapply(dat[,EnvNames], is.factor)
+  IsFactor <- sapply(dat[,EnvNames], function(x) (is.factor(x)|length(unique(x))<10))
   form <- formula(paste0("presfact ~ s(", paste0(EnvNames[!IsFactor], collapse =") + s("), ")"))
   if(any(IsFactor))   form <- update(form, paste0(". ~ . + ", paste0(EnvNames[IsFactor], collapse =" + ")))
 
   wt <- if(PA) {
-    wt <- 1
+    wt <- rep(1, nrow(dat))
   } else {
     wt <- 1 + dat$occ*99
   }
 
-  mod <- mgcv::gam(form, data=dat, family="binomial", weights = wt)
+  mod <- mgcv::gam(form, data=dat, family="binomial", weights = wt, ...)
 
   mod
 }
